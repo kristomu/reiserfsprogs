@@ -805,9 +805,11 @@ int user_confirmed(FILE * fp, const char *q, const char *yes)
 	size_t n = 0;
 
 	fprintf(fp, "%s", q);
-	if (getline(&answer, &n, stdin) != (ssize_t) strlen(yes)
-	    || strcmp(yes, answer))
-		return 0;
+	int success = (getline(&answer, &n, stdin) == (ssize_t) strlen(yes))
+	    && (strcmp(yes, answer) == 0);
 
-	return 1;
+	if (answer)
+		free(answer);
+
+	return success;
 }

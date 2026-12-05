@@ -35,10 +35,8 @@ id_map_t *id_map_init()
 	map = getmem(sizeof(id_map_t));
 	map->index = mem_alloc(INDEX_COUNT * sizeof(void *));
 
-	for (i = 0; i < INDEX_COUNT; i++) {
-		if (map->index[i] != (void *)0)
-			map->index[i] = (void *)0;
-	}
+	for (i = 0; i < INDEX_COUNT; i++)
+		map->index[i] = (void *)0;
 
 	id_map_mark(map, 0);
 	id_map_mark(map, 1);

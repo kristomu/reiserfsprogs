@@ -895,6 +895,9 @@ static void rebuild_tree(reiserfs_filsys_t fs)
 	time_t t;
 	int ret;
 
+	/* We need the file because the_end() will invalidate fs. */
+	FILE * progress_f = fsck_progress_file(fs);
+
 	init_rollback_file(state_rollback_file(fs), &fs->fs_blocksize,
 			   fsck_data(fs)->log);
 
@@ -940,13 +943,14 @@ static void rebuild_tree(reiserfs_filsys_t fs)
 		/* 4. look for unaccessed items in the leaves */
 		pass_4_check_unaccessed_items();
 
+		/* invalidates fs */
 		ret = the_end(fs);
 	}
 
 	close_rollback_file();
 
 	time(&t);
-	fsck_progress("###########\n"
+	reiserfs_warning(progress_f, "###########\n"
 		      "reiserfsck finished at %s" "###########\n", ctime(&t));
 	exit(ret);
 }
@@ -1137,7 +1141,7 @@ error:
 }
 
 /* check umounted or read-only mounted filesystems only */
-static void check_fs(reiserfs_filsys_t fs)
+static int check_fs(reiserfs_filsys_t fs)
 {
 	int retval = EXIT_OK;
 	time_t t;
@@ -1248,7 +1252,7 @@ static void check_fs(reiserfs_filsys_t fs)
 
 	reiserfs_close(fs);
 	close_rollback_file();
-	exit(retval);
+	return (retval);
 }
 
 static int open_devices_for_rollback(char *file_name, struct fsck_data *data)
@@ -1288,6 +1292,7 @@ static int open_devices_for_rollback(char *file_name, struct fsck_data *data)
 static void fsck_rollback(reiserfs_filsys_t fs)
 {
 	time_t t;
+	FILE * progress_f = fsck_progress_file(fs);
 
 	time(&t);
 	fsck_progress("###########\n"
@@ -1305,7 +1310,7 @@ static void fsck_rollback(reiserfs_filsys_t fs)
 	freemem(fs);
 
 	time(&t);
-	fsck_progress("###########\n"
+	reiserfs_warning(progress_f, "###########\n"
 		      "reiserfsck finished at %s" "###########\n", ctime(&t));
 
 	exit(EXIT_FIXED);
@@ -1317,7 +1322,7 @@ int main(int argc, char *argv[])
 	struct fsck_data *data;
 	struct rlimit rlim = { RLIM_INFINITY, RLIM_INFINITY };
 	char *width;
-	int retval;
+	int retval, exitval;
 	long error;
 
 	width = getenv("COLUMNS");
@@ -1444,6 +1449,8 @@ int main(int argc, char *argv[])
 		}
 	}
 
+	exitval = EXIT_OPER;
+
 	switch (data->mode) {
 	case FSCK_SB:
 		rebuild_sb(fs, file_name, data);
@@ -1456,7 +1463,7 @@ int main(int argc, char *argv[])
 		data->mode = FSCK_FIX_FIXABLE;
 	case FSCK_CHECK:
 	case FSCK_FIX_FIXABLE:
-		check_fs(fs);
+		exitval = check_fs(fs);
 		break;
 
 	case FSCK_REBUILD:
@@ -1471,5 +1478,7 @@ int main(int argc, char *argv[])
 		clean_attributes(fs);
 	}
 
-	exit(EXIT_OPER);
+	freemem(data);
+	freemem(screen_savebuffer);
+	exit(exitval);
 }
