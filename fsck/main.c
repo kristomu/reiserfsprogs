@@ -890,7 +890,7 @@ static void prepare_fs_for_check(reiserfs_filsys_t fs)
 	}
 }
 
-static void rebuild_tree(reiserfs_filsys_t fs)
+static int rebuild_tree(reiserfs_filsys_t fs)
 {
 	time_t t;
 	int ret;
@@ -952,10 +952,10 @@ static void rebuild_tree(reiserfs_filsys_t fs)
 	time(&t);
 	reiserfs_warning(progress_f, "###########\n"
 		      "reiserfsck finished at %s" "###########\n", ctime(&t));
-	exit(ret);
+	return(ret);
 }
 
-static void clean_attributes(reiserfs_filsys_t fs)
+static int clean_attributes(reiserfs_filsys_t fs)
 {
 	time_t t;
 
@@ -997,7 +997,7 @@ static void clean_attributes(reiserfs_filsys_t fs)
 	reiserfs_close(fs);
 	close_rollback_file();
 
-	exit(EXIT_FIXED);
+	return(EXIT_FIXED);
 
 }
 
@@ -1289,7 +1289,7 @@ static int open_devices_for_rollback(char *file_name, struct fsck_data *data)
 	return 0;
 }
 
-static void fsck_rollback(reiserfs_filsys_t fs)
+static int fsck_rollback(reiserfs_filsys_t fs)
 {
 	time_t t;
 	FILE * progress_f = fsck_progress_file(fs);
@@ -1313,7 +1313,7 @@ static void fsck_rollback(reiserfs_filsys_t fs)
 	reiserfs_warning(progress_f, "###########\n"
 		      "reiserfsck finished at %s" "###########\n", ctime(&t));
 
-	exit(EXIT_FIXED);
+	return(EXIT_FIXED);
 }
 
 int main(int argc, char *argv[])
@@ -1453,7 +1453,13 @@ int main(int argc, char *argv[])
 
 	switch (data->mode) {
 	case FSCK_SB:
-		rebuild_sb(fs, file_name, data);
+		/* It seems more proper for the caller to close the fs, but
+		 * do note that fsck_rollback (further down) closes the fs
+		 * inside the function, so this is in a sense inconsistent.
+		 */
+
+		exitval = rebuild_sb(fs, file_name, data);
+		reiserfs_close(fs);
 		break;
 
 	case FSCK_AUTO:
@@ -1468,14 +1474,15 @@ int main(int argc, char *argv[])
 
 	case FSCK_REBUILD:
 	case DO_TEST:
-		rebuild_tree(fs);
+		exitval = rebuild_tree(fs);
 		break;
 
 	case FSCK_ROLLBACK_CHANGES:
-		fsck_rollback(fs);
+		exitval = fsck_rollback(fs);
 		break;
 	case FSCK_CLEAN_ATTRIBUTES:
-		clean_attributes(fs);
+		exitval = clean_attributes(fs);
+		break;
 	}
 
 	freemem(data);

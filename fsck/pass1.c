@@ -547,8 +547,12 @@ static void find_allocable_blocks(reiserfs_filsys_t fs)
 
 	fsck_progress("Looking for allocable blocks .. ");
 
+	/* This leaks, but I don't know what the correct free
+	 * operation is. -km
+	 */
 	fsck_allocable_bitmap(fs) =
 	    reiserfs_create_bitmap(get_sb_block_count(fs->fs_ondisk_sb));
+
 	reiserfs_bitmap_fill(fsck_allocable_bitmap(fs));
 
 	/* find how many leaves are not pointed by any indirect items */

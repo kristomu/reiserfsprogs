@@ -469,7 +469,7 @@ int fsck_user_confirmed(reiserfs_filsys_t fs, char *q, char *a,
 void stage_report(int, reiserfs_filsys_t );
 
 /*pass1: rebuild super block*/
-void rebuild_sb(reiserfs_filsys_t fs, char *filename, struct fsck_data *data);
+int rebuild_sb(reiserfs_filsys_t fs, char *filename, struct fsck_data *data);
 
 #define fsck_log(fmt, list...) \
 {\

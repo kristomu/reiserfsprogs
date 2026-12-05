@@ -168,7 +168,7 @@ int check_sb (reiserfs_filsys_t fs) {
 }
 */
 
-void rebuild_sb(reiserfs_filsys_t fs, char *filename, struct fsck_data *data)
+int rebuild_sb(reiserfs_filsys_t fs, char *filename, struct fsck_data *data)
 {
 	int version = 0;
 	struct reiserfs_super_block *ondisk_sb = NULL;
@@ -215,6 +215,12 @@ void rebuild_sb(reiserfs_filsys_t fs, char *filename, struct fsck_data *data)
 						      "only power of 2 from 512-8192 interval are supported.\n");
 			} else
 				retval = 4096;
+
+			if (answer)
+			{
+				free(answer);
+				answer = NULL;
+			}
 
 			fs->fs_blocksize = retval;
 		}
@@ -332,6 +338,12 @@ void rebuild_sb(reiserfs_filsys_t fs, char *filename, struct fsck_data *data)
 						     block_count);
 			}
 
+			if (answer)
+			{
+				free(answer);
+				answer = NULL;
+			}
+
 			set_sb_block_count(sb, block_count);
 		}
 
@@ -405,7 +417,7 @@ void rebuild_sb(reiserfs_filsys_t fs, char *filename, struct fsck_data *data)
 		if (fs == NULL) {
 			fprintf(stderr, "reiserfs_create failed: %s\n",
 				error_message(error));
-			return;
+			return(EXIT_OPER);
 		}
 
 		sb = fs->fs_ondisk_sb;
@@ -949,7 +961,6 @@ void rebuild_sb(reiserfs_filsys_t fs, char *filename, struct fsck_data *data)
 			/* if super_block was found, we keep sb in ondisk_sb */
 			fs->fs_ondisk_sb = ondisk_sb;
 			memcpy(ondisk_sb, sb, sb_size);
-			freemem(sb);
 		}
 
 		fflush(stdout);
@@ -973,7 +984,8 @@ void rebuild_sb(reiserfs_filsys_t fs, char *filename, struct fsck_data *data)
 		fsck_progress("\nSuper block seems to be correct\n\n");
 	}
 
-	exit(exit_code);
+	freemem(sb);
+	return(exit_code);
 }
 
 /*	if (version == 0) {

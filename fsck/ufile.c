@@ -654,9 +654,8 @@ static int create_first_item_of_file(struct item_head *ih, char *item,
 	unsigned int i;
 	int retval;
 
-	mark_item_unreachable(&indih);
-
 	copy_key(&(indih.ih_key), &(ih->ih_key));
+	mark_item_unreachable(&indih); /* makes use of the key */
 	set_ih_item_len(&indih, UNFM_P_SIZE);
 
 	set_ih_free_space(&indih, 0);
