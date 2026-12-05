@@ -718,7 +718,7 @@ int prepare_dma_check(dma_info_t *dma_info)
 				    || strncmp(dirent->d_name, "..", 2) == 0)
 					continue;
 				memset(buf, 0, 256);
-				strncat(buf, "/dev/", 5);
+				strncat(buf, "/dev/", 6);
 				strncat(buf, dirent->d_name,
 					strlen(dirent->d_name));
 

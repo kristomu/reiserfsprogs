@@ -403,8 +403,8 @@ void reiserfs_close(reiserfs_filsys_t fs)
 	reiserfs_close_ondisk_bitmap(fs);
 
 	reiserfs_flush(fs);
+	fsync(fs->fs_dev); /* Sync before freeing the structure */
 	reiserfs_free(fs);
-	fsync(fs->fs_dev);
 }
 
 int reiserfs_new_blocknrs(reiserfs_filsys_t fs,
