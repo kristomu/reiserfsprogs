@@ -1,7 +1,7 @@
 dnl Process this file with autoconf to produce a configure script.
-AC_INIT([reiserfsprogs], [3.6.27], [reiserfs-devel@vger.kernel.org])
+AC_INIT([reiserfsprogs],[3.6.27],[reiserfs-devel@vger.kernel.org])
 AC_CANONICAL_HOST
-AC_PREREQ(2.50)
+AC_PREREQ([2.71])
 
 AH_TEMPLATE([HAVE_LIBUUID], [Define for enable libuuid using.])
 
@@ -10,9 +10,11 @@ AM_SILENT_RULES([yes])
 AM_MAINTAINER_MODE
 
 dnl We install in /sbin, the utils are to be available on boot
-dnl AC_PREFIX(/)
+dnl AC_PREFIX_PROGRAM([/])
 
-AM_CONFIG_HEADER(include/config.h)
+AC_CONFIG_HEADERS(include/config.h)
+
+AC_CONFIG_MACRO_DIRS([m4])
 
 dnl Checks for programs.
 AC_PROG_CC
@@ -20,7 +22,7 @@ AC_PROG_AWK
 AC_PROG_INSTALL
 AC_PROG_LN_S
 AC_PROG_MAKE_SET
-AC_PROG_LIBTOOL
+LT_INIT
 
 dnl Checks for libraries.
 
@@ -34,7 +36,7 @@ COM_ERR_LIBS="$LIBS"
 AC_SUBST(COM_ERR_LIBS)
 
 dnl Checks for header files.
-AC_HEADER_STDC
+
 AC_CHECK_HEADERS(fcntl.h limits.h malloc.h sys/ioctl.h unistd.h uuid/uuid.h)
 AC_HEADER_MAJOR
 
@@ -42,27 +44,26 @@ dnl Checks for typedefs, structures, and compiler characteristics.
 AC_C_CONST
 AC_C_INLINE
 AC_TYPE_SIZE_T
-AC_STRUCT_ST_RDEV
 
 # Checking for compiler warning options
 AC_CACHE_CHECK([whether -Wuninitialized works], [ac_cv_wuninitialized_flag], [
 	saved_CPPFLAGS="$CPPFLAGS"
 	CPPFLAGS="-O1 -Wuninitialized"
-	AC_TRY_COMPILE(, , [ac_cv_wuninitialized_flag=yes], [ac_cv_wuninitialized_flag=no])
+	AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[]], [[]])],[ac_cv_wuninitialized_flag=yes],[ac_cv_wuninitialized_flag=no])
 	CPPFLAGS="$saved_CPPFLAGS"
 ])
 
 AC_CACHE_CHECK([whether -Wno-unused-parameter works], [ac_cv_wno_unused_parameter_flag], [
 	saved_CPPFLAGS="$CPPFLAGS"
 	CPPFLAGS="-Wno-unused-parameter"
-	AC_TRY_COMPILE(, , [ac_cv_wno_unused_parameter_flag=yes], [ac_cv_wno_unused_parameter_flag=no])
+	AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[]], [[]])],[ac_cv_wno_unused_parameter_flag=yes],[ac_cv_wno_unused_parameter_flag=no])
 	CPPFLAGS="$saved_CPPFLAGS"
 ])
 
 AC_CACHE_CHECK([whether -Wredundant-decls works], [ac_cv_wredundant_decls_flag], [
 	saved_CPPFLAGS="$CPPFLAGS"
 	CPPFLAGS="-Wredundant-decls"
-	AC_TRY_COMPILE(, , [ac_cv_wredundant_decls_flag=yes], [ac_cv_wredundant_decls_flag=no])
+	AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[]], [[]])],[ac_cv_wredundant_decls_flag=yes],[ac_cv_wredundant_decls_flag=no])
 	CPPFLAGS="$saved_CPPFLAGS"
 ])
 
@@ -124,8 +125,7 @@ fi
 
 CPPFLAGS="-I\$(top_srcdir)/include $CPPFLAGS"
 
-AC_OUTPUT(
-    include/Makefile 
+AC_CONFIG_FILES([include/Makefile
     mkreiserfs/Makefile 
     mkreiserfs/mkreiserfs.8
     resize_reiserfs/Makefile 
@@ -140,7 +140,8 @@ AC_OUTPUT(
     debugreiserfs/debugreiserfs.8
     tune/Makefile
     tune/reiserfstune.8
-    )
+    ])
+AC_OUTPUT
 
 AC_MSG_NOTICE([
 
