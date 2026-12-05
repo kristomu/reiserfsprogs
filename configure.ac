@@ -22,6 +22,11 @@ AC_PROG_AWK
 AC_PROG_INSTALL
 AC_PROG_LN_S
 AC_PROG_MAKE_SET
+
+dnl pull in l_off_t from glibc
+dnl From https://github.com/kamarada/reiserfsprogs/blob/stable/reiserfsprogs-3.6.27-loff_t.patch
+AC_USE_SYSTEM_EXTENSIONS
+
 LT_INIT
 
 dnl Checks for libraries.
